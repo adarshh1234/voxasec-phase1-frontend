@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-surface: #141414;
+  --bg-surface-elevated: #1a1a1a;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+
+  --accent-primary: #f43f3a;
+  --accent-hover: #ff5a52;
+  --accent-salmon: #ff8a80;
+
+  --text-primary: #ffffff;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --severity-critical: #f43f3a;
+  --severity-high: #fb923c;
+  --severity-medium: #facc15;
+  --severity-low: #60a5fa;
+  --severity-info: #71717a;
+}
+
+@theme inline {
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-hover);
+  --color-salmon: var(--accent-salmon);
+  --color-severity-critical: var(--severity-critical);
+  --color-severity-high: var(--severity-high);
+  --color-severity-medium: var(--severity-medium);
+  --color-severity-low: var(--severity-low);
+  --color-severity-info: var(--severity-info);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Subtle hero radial glow */
+.voxasec-hero-glow {
+  background: radial-gradient(
+    ellipse 60% 45% at 50% 0%,
+    rgba(244, 63, 58, 0.14) 0%,
+    rgba(244, 63, 58, 0.04) 45%,
+    transparent 75%
+  );
+}
+
+.voxasec-headline-gradient {
+  background: linear-gradient(90deg, #ffffff 0%, #ff8a80 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.voxasec-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+.voxasec-card-elevated {
+  background-color: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+/* Custom dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* Monaco editor inline finding decorations */
+.voxasec-line-critical {
+  background-color: rgba(244, 63, 58, 0.14);
+  border-left: 2px solid #f43f3a;
+}
+
+.voxasec-line-high {
+  background-color: rgba(251, 146, 60, 0.12);
+  border-left: 2px solid #fb923c;
+}
+
+.voxasec-line-medium {
+  background-color: rgba(250, 204, 21, 0.1);
+  border-left: 2px solid #facc15;
+}
+
+.voxasec-line-low {
+  background-color: rgba(96, 165, 250, 0.1);
+  border-left: 2px solid #60a5fa;
+}
+
+.voxasec-line-info {
+  background-color: rgba(113, 113, 122, 0.1);
+  border-left: 2px solid #71717a;
+}
+
+.voxasec-gutter-critical::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #f43f3a;
+  margin-left: 4px;
+}
+
+.voxasec-gutter-high::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #fb923c;
+  margin-left: 4px;
+}
+
+.voxasec-gutter-medium::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #facc15;
+  margin-left: 4px;
+}
+
+.voxasec-gutter-low::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #60a5fa;
+  margin-left: 4px;
+}
+
+.voxasec-gutter-info::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #71717a;
+  margin-left: 4px;
+}

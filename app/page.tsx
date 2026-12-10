@@ -1,0 +1,291 @@
+"use client";
+
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Code2,
+  Cpu,
+  FileWarning,
+  Layers,
+  Lock,
+  PackageSearch,
+  ShieldCheck,
+  Terminal,
+} from "lucide-react";
+import { Logo } from "@/components/layout/Logo";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+const PIPELINE_STAGES = [
+  {
+    pill: "ADAPTER LAYER",
+    title: "Agent & IDE Ingestion",
+    description:
+      "Normalize code emitted by Cursor, Claude, ChatGPT, Copilot, Antigravity, Devin, or CI pipelines across 30+ languages.",
+    icon: Layers,
+  },
+  {
+    pill: "DEEP INSPECTION",
+    title: "Deterministic + AI Analysis",
+    description:
+      "Run deterministic AST/pattern rules, secret scanners, and package registry verification alongside optional AI-assisted review.",
+    icon: Cpu,
+  },
+  {
+    pill: "REGO POLICY",
+    title: "Zero-Trust Guardrails",
+    description:
+      "Evaluate findings against severity thresholds, confidence levels, and supply-chain allowlists before merge.",
+    icon: Lock,
+  },
+  {
+    pill: "ENFORCED",
+    title: "Diff Remediation & Audit",
+    description:
+      "Surface side-by-side code fixes, SARIF exports, and auditable suppression logs with zero silent hides.",
+    icon: ShieldCheck,
+  },
+];
+
+const CAPABILITIES = [
+  {
+    title: "Multi-Language Vulnerability & Bug Detection",
+    description:
+      "Inspect TypeScript, Python, Go, Java, Rust, PHP, C#, SQL, Dockerfile, and YAML for SQLi, command injection, disabled TLS, and off-by-one bugs.",
+    icon: Code2,
+  },
+  {
+    title: "Hallucinated & Typosquat Package Defense",
+    description:
+      "Verify imported dependencies against package indexes to catch AI-invented names and slopsquatting risks without mislabeling unknowns.",
+    icon: PackageSearch,
+  },
+  {
+    title: "Deterministic vs AI-Assisted Clarity",
+    description:
+      "Every finding clearly separates deterministic rule matches from AI-assisted advisory checks, with confidence badges and raw evidence.",
+    icon: FileWarning,
+  },
+  {
+    title: "Side-by-Side Diffs & SARIF Export",
+    description:
+      "Preview suggested fixes in Monaco DiffEditor, apply patches directly, and export reports in JSON, Markdown, or SARIF 2.1.0.",
+    icon: Terminal,
+  },
+];
+
+const AGENT_ECOSYSTEM = [
+  "Cursor",
+  "Claude",
+  "ChatGPT",
+  "Antigravity",
+  "GitHub Copilot",
+  "Gemini",
+  "Devin",
+];
+
+export default function LandingPage() {
+  return (
+    <div className="min-h-screen bg-[#0A0A0A] text-white">
+      {/* Navbar */}
+      <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0A0A0A]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <Logo href="/" />
+
+          <nav className="hidden items-center gap-8 text-sm text-[#A1A1AA] md:flex">
+            <a href="#capabilities" className="transition-colors hover:text-white">
+              Capabilities
+            </a>
+            <a href="#architecture" className="transition-colors hover:text-white">
+              Architecture
+            </a>
+            <a href="#integrations" className="transition-colors hover:text-white">
+              Integrations
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/login"
+              className="rounded-lg px-3 py-1.5 text-sm font-medium text-[#A1A1AA] transition-colors hover:text-white"
+            >
+              Sign In
+            </Link>
+            <Link href="/console/analyzer">
+              <Button size="sm">Open Console</Button>
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero */}
+      <section className="voxasec-hero-glow relative overflow-hidden border-b border-white/[0.08]">
+        <div className="mx-auto max-w-7xl px-4 pb-20 pt-20 sm:px-6 lg:px-8 lg:pb-28 lg:pt-28">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4 }}
+            className="mx-auto max-w-3xl text-center"
+          >
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#F43F3A]/45 bg-[#F43F3A]/10 px-3.5 py-1 text-xs font-mono uppercase tracking-wider text-[#FF8A80]">
+              <span className="h-2 w-2 rounded-full bg-[#F43F3A]" />
+              Behaviour Firewall
+            </div>
+
+            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+              Zero-Trust Guardrails for{" "}
+              <span className="voxasec-headline-gradient">Autonomous AI Coding Agents</span>
+            </h1>
+
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-[#A1A1AA] sm:text-lg">
+              Submit code generated by Cursor, Claude, ChatGPT, Copilot, or Devin in any language.
+              Detect security vulnerabilities, hardcoded secrets, hallucinated packages, and subtle
+              logic bugs before they reach production.
+            </p>
+
+            <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Link href="/console/analyzer">
+                <Button size="lg" className="w-full sm:w-auto">
+                  Deploy Firewall Console
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+              <a href="#architecture">
+                <Button variant="secondary" size="lg" className="w-full sm:w-auto">
+                  Inspect Enforcement Flow
+                </Button>
+              </a>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Policy Enforcement Pipeline */}
+      <section id="architecture" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <Badge variant="accent">Architecture</Badge>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+              Policy Enforcement Pipeline
+            </h2>
+          </div>
+          <p className="max-w-md text-sm text-[#A1A1AA]">
+            Every snippet or repository goes through four verifiable stages before code is cleared.
+          </p>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {PIPELINE_STAGES.map((stage, idx) => {
+            const Icon = stage.icon;
+            return (
+              <motion.div
+                key={stage.pill}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.3, delay: idx * 0.06 }}
+              >
+                <Card className="h-full transition-colors hover:border-white/[0.16]">
+                  <CardHeader>
+                    <div className="flex items-center justify-between">
+                      <Badge>{stage.pill}</Badge>
+                      <span className="font-mono text-xs text-[#71717A]">0{idx + 1}</span>
+                    </div>
+                    <div className="mt-3 flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#F43F3A]/35 bg-[#F43F3A]/10 text-[#F43F3A]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <CardTitle className="text-base">{stage.title}</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm leading-relaxed text-[#A1A1AA]">{stage.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Capabilities */}
+      <section
+        id="capabilities"
+        className="border-y border-white/[0.08] bg-[#0E0E0E]/60 py-20"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10">
+            <Badge>Capabilities</Badge>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">
+              Built for AI-Generated Code Reality
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-2">
+            {CAPABILITIES.map((cap) => {
+              const Icon = cap.icon;
+              return (
+                <Card key={cap.title} className="bg-[#141414]">
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/[0.1] bg-[#1A1A1A] text-[#F43F3A]">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <CardTitle>{cap.title}</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-sm leading-relaxed text-[#A1A1AA]">{cap.description}</p>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Integrations */}
+      <section id="integrations" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="voxasec-card flex flex-col items-start justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
+          <div>
+            <Badge variant="accent">Agent Coverage</Badge>
+            <h3 className="mt-3 text-xl font-bold">Works Across Every AI Coding Workflow</h3>
+            <p className="mt-1.5 text-sm text-[#A1A1AA]">
+              Tag scans by declared agent or keep authorship as Unknown — never guessing certainty.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {AGENT_ECOSYSTEM.map((agent) => (
+              <span
+                key={agent}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-[#1A1A1A] px-3 py-1.5 text-xs font-medium text-white"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#F43F3A]" />
+                {agent}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-white/[0.08] py-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-[#71717A] sm:flex-row sm:px-6 lg:px-8">
+          <Logo href="/" />
+          <p>VOXASEC — Runtime Behaviour Firewall &amp; Sandbox for AI Coding Agents</p>
+          <div className="flex items-center gap-4">
+            <Link href="/login" className="hover:text-white">
+              Sign In
+            </Link>
+            <Link href="/console/analyzer" className="hover:text-white">
+              AI Code Analyzer
+            </Link>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
