@@ -593,6 +593,10 @@ export async function deleteOrganization(confirmSlug: string): Promise<void> {
 
 export interface GithubStatusDto {
   configured: boolean;
+  webhookConfigured?: boolean;
+  appSlug?: string;
+  connected?: boolean;
+  repoCount?: number;
   installations: Array<{
     id: string;
     installationId: number;
@@ -602,6 +606,16 @@ export interface GithubStatusDto {
     lastWebhookAt: string | null;
   }>;
   lastWebhookAt: string | null;
+}
+
+export interface GithubHealthDto {
+  status: "healthy" | "disconnected" | "unconfigured";
+  appConfigured: boolean;
+  webhookConfigured: boolean;
+  activeInstallations: number;
+  enabledRepos: number;
+  lastWebhookAt: string | null;
+  checkedAt: string;
 }
 
 export interface GithubRepoItem {
@@ -651,17 +665,46 @@ export async function getGithubStatus(): Promise<GithubStatusDto> {
   return requestJson<GithubStatusDto>("/api/v1/integrations/github/status");
 }
 
+export async function getGithubHealth(): Promise<GithubHealthDto> {
+  return requestJson<GithubHealthDto>("/api/v1/integrations/github/health");
+}
+
 export async function getGithubInstallUrl(): Promise<{ configured: boolean; installUrl: string }> {
   return requestJson("/api/v1/integrations/github/install-url");
 }
 
 export async function linkGithubInstallation(payload: {
   installationId: number;
+  state?: string;
+  setupAction?: string;
   accountLogin?: string;
-}): Promise<{ installationId: number; accountLogin: string; syncedRepos: number }> {
+}): Promise<{
+  installationId: number;
+  accountLogin: string;
+  accountType?: string;
+  status?: string;
+  syncedRepos: number;
+}> {
   return requestJson("/api/v1/integrations/github/callback", {
     method: "POST",
     body: JSON.stringify(payload),
+  });
+}
+
+export async function syncGithubRepos(): Promise<{
+  syncedInstallations: number;
+  syncedRepos: number;
+}> {
+  return requestJson("/api/v1/integrations/github/sync", {
+    method: "POST",
+  });
+}
+
+export async function disconnectGithubInstallation(
+  installationId: number
+): Promise<{ disconnected: boolean; installationId: number }> {
+  return requestJson(`/api/v1/integrations/github/installations/${installationId}`, {
+    method: "DELETE",
   });
 }
 

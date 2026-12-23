@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ExternalLink, GitBranch, Plug, RefreshCw } from "lucide-react";
+import { ExternalLink, GitBranch, Plug, RefreshCw, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -10,20 +10,28 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import {
+  disconnectGithubInstallation,
+  getGithubHealth,
   getGithubInstallUrl,
   getGithubRepos,
   getGithubStatus,
   linkGithubInstallation,
+  syncGithubRepos,
   updateRepoConfig,
+  type GithubHealthDto,
   type GithubRepoItem,
   type GithubStatusDto,
 } from "@/lib/api/client";
 
 export default function IntegrationsPage() {
   const [status, setStatus] = React.useState<GithubStatusDto | null>(null);
+  const [health, setHealth] = React.useState<GithubHealthDto | null>(null);
   const [repos, setRepos] = React.useState<GithubRepoItem[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [syncing, setSyncing] = React.useState(false);
+  const [linkingCallback, setLinkingCallback] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [notice, setNotice] = React.useState<string | null>(null);
   const [installationIdInput, setInstallationIdInput] = React.useState("");
   const [accountLoginInput, setAccountLoginInput] = React.useState("");
 
@@ -31,8 +39,13 @@ export default function IntegrationsPage() {
     setLoading(true);
     setError(null);
     try {
-      const [st, repoList] = await Promise.all([getGithubStatus(), getGithubRepos()]);
+      const [st, hl, repoList] = await Promise.all([
+        getGithubStatus(),
+        getGithubHealth(),
+        getGithubRepos(),
+      ]);
       setStatus(st);
+      setHealth(hl);
       setRepos(repoList);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load GitHub integration");
@@ -42,39 +55,103 @@ export default function IntegrationsPage() {
   }, []);
 
   React.useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const rawInstallationId = params.get("installation_id");
+    const setupAction = params.get("setup_action") ?? undefined;
+    const state = params.get("state") ?? undefined;
+
+    if (rawInstallationId) {
+      const installationId = Number(rawInstallationId);
+      window.history.replaceState({}, "", window.location.pathname);
+
+      if (Number.isInteger(installationId) && installationId > 0) {
+        setLinkingCallback(true);
+        setError(null);
+        void linkGithubInstallation({ installationId, state, setupAction })
+          .then((res) => {
+            setNotice(
+              `Connected ${res.accountLogin} (Installation #${res.installationId}) and synced ${res.syncedRepos} repositories.`
+            );
+          })
+          .catch((err) => {
+            setError(err instanceof Error ? err.message : "Failed to complete GitHub App installation");
+          })
+          .finally(() => {
+            setLinkingCallback(false);
+            void loadAll();
+          });
+        return;
+      }
+    }
+
     void loadAll();
   }, [loadAll]);
 
   const handleConnectGithub = async () => {
+    setError(null);
     try {
       const { installUrl } = await getGithubInstallUrl();
-      window.open(installUrl, "_blank", "noopener,noreferrer");
+      window.location.assign(installUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to generate install URL");
     }
   };
 
+  const handleSyncRepos = async () => {
+    setSyncing(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await syncGithubRepos();
+      setNotice(
+        `Synced ${res.syncedRepos} repositories across ${res.syncedInstallations} active installation(s).`
+      );
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to sync repositories");
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleDisconnect = async (installationId: number) => {
+    setError(null);
+    setNotice(null);
+    try {
+      await disconnectGithubInstallation(installationId);
+      setNotice(`Disconnected GitHub installation #${installationId}.`);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to disconnect installation");
+    }
+  };
+
   const handleLinkInstallation = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError(null);
+    setNotice(null);
     const id = Number(installationIdInput);
     if (!Number.isInteger(id) || id <= 0) {
       setError("Enter a valid numeric GitHub Installation ID.");
       return;
     }
     try {
-      await linkGithubInstallation({
+      const res = await linkGithubInstallation({
         installationId: id,
-        accountLogin: accountLoginInput.trim() || "github-org",
+        accountLogin: accountLoginInput.trim() || undefined,
       });
       setInstallationIdInput("");
       setAccountLoginInput("");
+      setNotice(
+        `Linked ${res.accountLogin} (Installation #${res.installationId}) and synced ${res.syncedRepos} repositories.`
+      );
       await loadAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to link installation");
     }
   };
 
-  if (loading) {
+  if (loading || linkingCallback) {
     return (
       <div className="mx-auto max-w-6xl space-y-6">
         <Skeleton className="h-32 rounded-2xl" />
@@ -95,6 +172,17 @@ export default function IntegrationsPage() {
             <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>
+          {status?.connected && (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={syncing}
+              onClick={() => void handleSyncRepos()}
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? "animate-spin" : ""}`} />
+              {syncing ? "Syncing..." : "Sync Repos"}
+            </Button>
+          )}
           <Button size="sm" onClick={() => void handleConnectGithub()}>
             <ExternalLink className="h-3.5 w-3.5" />
             Connect GitHub App
@@ -108,6 +196,12 @@ export default function IntegrationsPage() {
         </div>
       )}
 
+      {notice && (
+        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300">
+          {notice}
+        </div>
+      )}
+
       {/* Connection Health */}
       <Card>
         <CardHeader>
@@ -116,14 +210,32 @@ export default function IntegrationsPage() {
             Connection Health &amp; Installations
           </CardTitle>
           <CardDescription>
-            GitHub App credentials:{" "}
+            App credentials:{" "}
             {status?.configured ? (
               <span className="text-emerald-400 font-medium">Configured</span>
             ) : (
               <span className="text-amber-300 font-medium">
-                Not available (set GITHUB_APP_ID &amp; GITHUB_APP_PRIVATE_KEY in backend/.env)
+                Not configured (set GITHUB_APP_ID &amp; GITHUB_APP_PRIVATE_KEY in backend/.env)
               </span>
             )}
+            {" "}&bull; Webhook secret:{" "}
+            {status?.webhookConfigured ? (
+              <span className="text-emerald-400 font-medium">Configured</span>
+            ) : (
+              <span className="text-amber-300 font-medium">Not configured</span>
+            )}
+            {" "}&bull; Health:{" "}
+            <span
+              className={
+                health?.status === "healthy"
+                  ? "text-emerald-400 font-medium"
+                  : health?.status === "disconnected"
+                    ? "text-amber-300 font-medium"
+                    : "text-[#A1A1AA] font-medium"
+              }
+            >
+              {health?.status ?? "unknown"}
+            </span>
             {" "}&bull; Last webhook:{" "}
             {status?.lastWebhookAt ? new Date(status.lastWebhookAt).toLocaleString() : "Never"}
           </CardDescription>
@@ -141,9 +253,19 @@ export default function IntegrationsPage() {
                       Installation #{inst.installationId}
                     </p>
                   </div>
-                  <Badge variant={inst.status === "active" ? "deterministic" : "accent"}>
-                    {inst.status}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Badge variant={inst.status === "active" ? "deterministic" : "accent"}>
+                      {inst.status}
+                    </Badge>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={`Disconnect ${inst.accountLogin}`}
+                      onClick={() => void handleDisconnect(inst.installationId)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5 text-[#A1A1AA]" />
+                    </Button>
+                  </div>
                 </li>
               ))}
             </ul>
